@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">philentropy</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.10.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.10.1</span>
       </span>
     </div>
 
@@ -84,7 +84,7 @@
 <span>  as.dist.obj <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  diag <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  upper <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  mute.message <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  mute.message <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"philentropy.mute.message"</span>, default <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
 <span>  num.threads <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -152,7 +152,7 @@ the input matrix shall be used as rownames and colnames of the output distance m
 
 
 <dt id="arg-mute-message">mute.message<a class="anchor" aria-label="anchor" href="#arg-mute-message"></a></dt>
-<dd><p>a logical value indicating whether or not messages printed by <code>distance</code> shall be muted. Default is <code>mute.message = FALSE</code>.</p></dd>
+<dd><p>a logical value indicating whether or not messages printed by <code>distance</code> shall be muted. Default is <code>mute.message = getOption("philentropy.mute.message", default = FALSE)</code>. Set option "philentropy.mute.message" to control message output for the session.</p></dd>
 
 
 <dt id="arg-num-threads">num.threads<a class="anchor" aria-label="anchor" href="#arg-num-threads"></a></dt>
@@ -369,7 +369,7 @@ occur when dealing with 0 probabilities.</p>
 </div>
 
 <div class="pkgdown">
-  <p></p><p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.1.3.</p>
+  <p></p><p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
       </footer></div>
