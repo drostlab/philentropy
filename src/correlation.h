@@ -79,38 +79,16 @@ double pearson_corr_uncentred(const Rcpp::NumericVector& x, const Rcpp::NumericV
                 Rcpp::stop("Length of input vectors x and y differ!");
         }
         
-        int VecLen = x.size();
         // Pearson Correlation Coefficient (Uncentred)
-        double r_un = 0.0;
-        double mean_x = Rcpp::mean(x);
-        double mean_y = Rcpp::mean(y);
-        Rcpp::NumericVector x_diff (VecLen);
-        Rcpp::NumericVector y_diff (VecLen);
-        Rcpp::NumericVector x_diff_sq (VecLen);
-        Rcpp::NumericVector y_diff_sq (VecLen);
-        
         if(testNA){
                 for(int i = 0; i < x.size(); i++){
                        if(Rcpp::NumericVector::is_na(x[i]) or Rcpp::NumericVector::is_na(y[i])){
                                 Rcpp::stop("Your input vectors store NA values...");
                         } 
-                        x_diff[i] = x[i] - mean_x;
-                        x_diff_sq[i] = pow(x_diff[i], 2.0);
-                        y_diff[i] = y[i] - mean_y;
-                        y_diff_sq[i] = pow(y_diff[i], 2.0);
-                }
-        } else {
-                for(int i = 0; i < x.size(); i++){
-                        x_diff[i] = x[i] - mean_x;
-                        x_diff_sq[i] = pow(x_diff[i], 2.0);
-                        y_diff[i] = y[i] - mean_y;
-                        y_diff_sq[i] = pow(y_diff[i], 2.0);
                 }
         }
         
-        r_un = ( Rcpp::sum(Rcpp::NumericVector(x) * Rcpp::NumericVector(y)) ) / (sqrt(Rcpp::sum(x_diff_sq)) * sqrt(Rcpp::sum(y_diff_sq)));
-        
-        return r_un;
+        return Rcpp::sum(x * y) / (sqrt(Rcpp::sum(x * x)) * sqrt(Rcpp::sum(y * y)));
 }
 
 
@@ -123,7 +101,7 @@ double squared_pearson_corr(const Rcpp::NumericVector& x, const Rcpp::NumericVec
         }
         
         int VecLen = x.size();
-        // Pearson Correlation Coefficient (Uncentred)
+        // Squared Pearson Correlation Coefficient
         double r_sq = 0.0;
         double mean_x = Rcpp::mean(x);
         double mean_y = Rcpp::mean(y);
@@ -151,7 +129,7 @@ double squared_pearson_corr(const Rcpp::NumericVector& x, const Rcpp::NumericVec
                 }
         }
         
-        r_sq = ( Rcpp::sum(x_diff * y_diff) ) / (sqrt(Rcpp::sum(x * x)) * sqrt(Rcpp::sum(y * y)));
+        r_sq = ( Rcpp::sum(x_diff * y_diff) ) / (sqrt(Rcpp::sum(x_diff_sq)) * sqrt(Rcpp::sum(y_diff_sq)));
         
         return r_sq * r_sq;
 }
