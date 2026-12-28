@@ -22,11 +22,9 @@ lin.cor(
 
 \item{test.na}{a boolean value indicating whether input data should be checked for \code{NA} values.}
 
-\item{epsilon}{a small value to address cases where division by zero occurs. Default is `0.00001`.
-This is only used for `method = "pearson"`.}
+\item{epsilon}{currently not used by any correlation method.}
 
-\item{num.threads}{an integer specifying the number of threads to be used for parallel computations.
-Default is `NULL`, which uses the value from the `RCPP_PARALLEL_NUM_THREADS` environment variable or `2` if not set.}
+\item{num.threads}{currently not used by any correlation method.}
 }
 \description{
 This function computed the linear correlation between two vectors or a correlation matrix for an input matrix.

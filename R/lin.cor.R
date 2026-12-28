@@ -7,10 +7,8 @@
 #' @param y a numeric \code{vector} that should be correlated with \code{x}.
 #' @param method the method to compute the linear correlation between \code{x} and \code{y}.
 #' @param test.na a boolean value indicating whether input data should be checked for \code{NA} values.
-#' @param epsilon a small value to address cases where division by zero occurs. Default is `0.00001`.
-#' This is only used for `method = "pearson"`.
-#' @param num.threads an integer specifying the number of threads to be used for parallel computations.
-#' Default is `NULL`, which uses the value from the `RCPP_PARALLEL_NUM_THREADS` environment variable or `2` if not set.
+#' @param epsilon currently not used by any correlation method.
+#' @param num.threads currently not used by any correlation method.
 #' @author Hajk-Georg Drost
 #' @details
 #'  
@@ -31,9 +29,10 @@
 lin.cor <- function(x, y = NULL, method = "pearson", test.na = FALSE, epsilon = 0.00001, num.threads = NULL){
         
         if(is.null(y)){
-                if(!is.element(class(x), c("matrix","data.frame")))
+                if(!is.matrix(x) && !is.data.frame(x))
                    stop("x should be either a data.frame or matrix object.")
                    
+                x <- as.matrix(x)
                 cor.coef <- matrix(NA_real_,ncol(x),ncol(x))
         } else {
                 if((!is.vector(x)) && (!is.vector(y)))
@@ -45,17 +44,16 @@ lin.cor <- function(x, y = NULL, method = "pearson", test.na = FALSE, epsilon = 
         if(method == "pearson"){
                 
                 if(inherits(x, "matrix")){
-                        cor.coef <- distance_cpp(x, "pearson", p = NULL, test_na = test.na, unit = "log", epsilon = epsilon, num_threads = num.threads)
-                }
-                else if ((is.vector(x)) && (is.vector(y))){
-                        cor.coef <- dist_one_one(x, y, method = "pearson", testNA = test.na)
+                        cor.coef <- pairwise.cor(x, pearson_corr_centred, test.na)
+                } else if ((is.vector(x)) && (is.vector(y))){
+                        cor.coef <- pearson_corr_centred(x, y, test.na)
                 }
         }
         
         if(method == "pearson2"){
                 
                 if(inherits(x, "matrix")){
-                        stop("The 'pearson2' method is not supported for matrix input in the new parallel backend.")
+                        cor.coef <- pairwise.cor(x, pearson_corr_uncentred, test.na)
                 } else if ((is.vector(x)) && (is.vector(y))){
                         cor.coef <- pearson_corr_uncentred(x, y, test.na)
                 }
@@ -64,9 +62,9 @@ lin.cor <- function(x, y = NULL, method = "pearson", test.na = FALSE, epsilon = 
         if(method == "sq_pearson"){
                 
                 if(inherits(x, "matrix")){
-                        cor.coef <- distance_cpp(x, "squared_pearson", p = NULL, test_na = test.na, unit = "log", epsilon = epsilon, num_threads = num.threads)
+                        cor.coef <- pairwise.cor(x, squared_pearson_corr, test.na)
                 } else if ((is.vector(x)) && (is.vector(y))){
-                        cor.coef <- dist_one_one(x, y, method = "squared_pearson", testNA = test.na)
+                        cor.coef <- squared_pearson_corr(x, y, test.na)
                 }
         }
         
@@ -78,4 +76,18 @@ lin.cor <- function(x, y = NULL, method = "pearson", test.na = FALSE, epsilon = 
         }
         
         return (cor.coef)
+}
+
+# apply a correlation function to all pairs of columns of x
+pairwise.cor <- function(x, cor.fun, test.na){
+        
+        cor.mat <- matrix(NA_real_, ncol(x), ncol(x))
+        
+        for(i in seq_len(ncol(x))){
+                for(j in seq_len(i)){
+                        cor.mat[i, j] <- cor.mat[j, i] <- cor.fun(x[ , i], x[ , j], test.na)
+                }
+        }
+        
+        return (cor.mat)
 }
